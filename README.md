@@ -24,6 +24,35 @@
 
 ---
 
+## Screenshots
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/01-main-converter.png" alt="Z-Converter Main Converter & 1-Click Presets" width="100%" /><br />
+        <sub><strong>Main Converter &amp; 1-Click Quality Presets</strong></sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/02-format-selector.png" alt="Z-Converter 9 Lossless & Lossy Output Formats" width="100%" /><br />
+        <sub><strong>9 Lossless &amp; Lossy Output Formats</strong></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/03-batch-progress.png" alt="Z-Converter Multi-Core Parallel Conversion Progress" width="100%" /><br />
+        <sub><strong>Multi-Core Parallel Conversion &amp; Size Savings</strong></sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="assets/screenshots/04-french-settings.png" alt="Z-Converter French UI and Windows 11 Explorer Integration" width="100%" /><br />
+        <sub><strong>French UI &amp; Windows 11 Explorer Integration</strong></sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
 ## Why Z-Converter?
 
 Converting music between lossless and lossy formats shouldn't require bloated paid suites, noisy DSP racks, or complicated installers.

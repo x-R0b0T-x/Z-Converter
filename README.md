@@ -2,7 +2,7 @@
   <img src="assets/zconverter-logo-1024.png" alt="Z-Converter Logo" width="220" />
   <h1>Z-Converter</h1>
   <p><strong>Free, Fast &amp; Portable Audio Format Converter for Windows 11 / 10</strong></p>
-  <p><em>Companion to <a href="https://github.com/x-R0b0T-x/Z-Tag">Z-Tag</a> — a standalone Rust + Tauri v2 desktop converter with native Windows Explorer right-click integration and embedded FFmpeg. Zero installer, zero DSP bloat, zero external runtimes.</em></p>
+  <p><em>Companion to <a href="https://github.com/x-R0b0T-x/Z-Tag">Z-Tag</a>: a standalone Rust + Tauri v2 desktop converter with native Windows Explorer right-click integration and embedded FFmpeg. Zero installer, zero DSP bloat, zero external runtimes.</em></p>
 
   <p>
     <a href="https://github.com/x-R0b0T-x/Z-Converter/releases/latest"><img alt="Download Z-Converter v1.0 Portable ZIP" src="https://img.shields.io/badge/DOWNLOAD_v1.0-PORTABLE_WINDOWS-F59E0B?style=for-the-badge&logo=windows&logoColor=1B0D03&labelColor=0D0D14"></a>
@@ -17,7 +17,7 @@
     <img alt="24 Input / 9 Output Formats" src="https://img.shields.io/badge/Formats-24_In_%2F_9_Out-34D399?style=flat-square&labelColor=14101C">
     <img alt="Multi-Core Parallel" src="https://img.shields.io/badge/Engine-Multi--Core_Parallel-60CDFF?style=flat-square&labelColor=14101C">
     <img alt="Shift+Right-Click Express" src="https://img.shields.io/badge/Explorer-Shift%2BRight--Click_Express-B34DFF?style=flat-square&labelColor=14101C">
-    <img alt="EN / FR" src="https://img.shields.io/badge/Languages-English_%7C_Français-00C2FF?style=flat-square&labelColor=14101C">
+    <img alt="EN / FR" src="https://img.shields.io/badge/Languages-EN_%7C_FR-00C2FF?style=flat-square&labelColor=14101C">
     <img alt="License GPL v3" src="https://img.shields.io/badge/License-GPL--3.0-B34DFF?style=flat-square&labelColor=14101C">
   </p>
 </div>
@@ -44,8 +44,8 @@
         <sub><strong>Multi-Core Parallel Conversion &amp; Size Savings</strong></sub>
       </td>
       <td align="center" width="50%">
-        <img src="assets/screenshots/04-french-settings.png" alt="Z-Converter French UI and Windows 11 Explorer Integration" width="100%" /><br />
-        <sub><strong>French UI &amp; Windows 11 Explorer Integration</strong></sub>
+        <img src="assets/screenshots/04-settings.png" alt="Z-Converter Settings and Windows 11 Explorer Integration" width="100%" /><br />
+        <sub><strong>Settings &amp; Windows 11 Explorer Integration</strong></sub>
       </td>
     </tr>
   </table>
@@ -59,13 +59,13 @@ Converting music between lossless and lossy formats shouldn't require bloated pa
 
 **Z-Converter** focuses purely on fast, clean, reliable audio conversion inside one portable Windows executable built in **Rust**:
 
-- **True Single-File Portability**: Extract `Z-Converter.v1.0.zip` anywhere (SSD, HDD, USB drive) — you immediately get the `Z-Converter` folder with its custom gold studio icon (`desktop.ini`), **no installer**, and **zero `.NET`, Java, or Electron** runtime.
+- **True Single-File Portability**: Extract `Z-Converter.v1.0.zip` anywhere (SSD, HDD, USB drive). You immediately get the `Z-Converter` folder with its custom gold studio icon (`desktop.ini`), **no installer**, and **zero `.NET`, Java, or Electron** runtime.
 - **Self-Contained FFmpeg Engine**: Embeds a `zstd`-compressed FFmpeg 9.1 binary extracted automatically to `%LOCALAPPDATA%\Z-Converter\bin\ffmpeg.exe` on first launch. Place your own `ffmpeg.exe` beside `Z-Converter.exe` anytime to override it.
 - **Native Windows 11 / 10 Explorer Integration**: Embeds a pure Rust COM shell extension adding a **top-level right-click `Z-Converter` entry** for single files, multi-selections, and entire folders. Coexists seamlessly alongside **[Z-Tag](https://github.com/x-R0b0T-x/Z-Tag)** without touching its menu entries or InfoTip tooltips.
 - **Express Conversion (`Shift + Right-Click`)**: Hold **`Shift`** while clicking **`Z-Converter`** in Explorer to skip the setup screen and convert immediately with your last used format and quality (still prompting cleanly if output files already exist).
 - **Safe Atomic Overwrites & Smart Conflict Prompt**:
   - Defaults to **Ask** when a destination file already exists, offering **Rename** (editable filename for single conflicts or auto-numbered `(1)` for batches), **Overwrite**, or **Cancel**.
-  - Encodes to a sibling temporary file first and finalizes via Windows `MoveFileExW` with automatic retries — never erasing an existing file on error or safe in-place re-encodes.
+  - Encodes to a sibling temporary file first and finalizes via Windows `MoveFileExW` with automatic retries, never erasing an existing file on error or safe in-place re-encodes.
 - **High-Precision Resampling & Smart Auto-Threads**:
   - Uses high-precision `aresample` (`precision=28`, Kaiser window) with `triangular_hp` dithering when downsampling or targeting 16-bit output.
   - Auto mode smartly caps parallelism to **4 threads** for disk-heavy uncompressed formats (`WAV`, `AIFF`, `FLAC Uncompressed`) and up to **16 threads** for compressed formats.
@@ -105,8 +105,8 @@ Converting music between lossless and lossy formats shouldn't require bloated pa
 ## Portable Installation (Windows 11 / 10)
 
 1. Download **`Z-Converter.v1.0.zip`** from the [Latest Release](https://github.com/x-R0b0T-x/Z-Converter/releases/latest).
-2. Extract the archive anywhere — you will immediately get the **`Z-Converter`** folder with its custom gold studio icon and **`Z-Converter.exe`** inside.
-3. Run **`Z-Converter.exe`** — drag & drop audio files or folders onto the window, or open **Settings (⚙)** to enable the **Windows Explorer right-click menu**.
+2. Extract the archive anywhere. You will immediately get the **`Z-Converter`** folder with its custom gold studio icon and **`Z-Converter.exe`** inside.
+3. Run **`Z-Converter.exe`**, drag & drop audio files or folders onto the window, or open **Settings (⚙)** to enable the **Windows Explorer right-click menu**.
 
 > **CLI Explorer Controls**
 > ```powershell
@@ -155,7 +155,7 @@ The standalone executable is output to `target\release\z-converter.exe`.
 
 ## License
 
-Licensed under the **GNU General Public License v3.0 (GPL-3.0)** — see [LICENSE](LICENSE) for details.
+Licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for details.
 
 ---
 

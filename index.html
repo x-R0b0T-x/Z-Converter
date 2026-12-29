@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z-Converter</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Custom Fluent Titlebar -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-left" data-tauri-drag-region>
+        <div id="brand-icon" class="brand-icon" data-tauri-drag-region></div>
+        <span id="win-title" class="win-title" data-tauri-drag-region>v.1.0</span>
+      </div>
+      <div class="titlebar-controls">
+        <button id="btn-open-files" class="tb-btn" title="Ajouter des fichiers">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15h6"/></svg>
+        </button>
+        <button id="btn-open-folder" class="tb-btn" title="Ajouter un dossier">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
+        <button id="btn-lang" class="tb-lang" title="Language">FR</button>
+        <button id="btn-settings" class="tb-btn" title="Paramètres">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <div class="tb-sep"></div>
+        <button id="btn-win-min" class="tb-win-btn" aria-label="Minimize">─</button>
+        <button id="btn-win-max" class="tb-win-btn" aria-label="Maximize">□</button>
+        <button id="btn-win-close" class="tb-win-btn tb-win-close" aria-label="Close">✕</button>
+      </div>
+    </header>
+    <div id="busy-bar" class="busy-bar" aria-hidden="true"><div class="busy-bar-runner"></div></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Empty Drop State -->
+      <div id="empty-state" class="empty-state">
+        <div id="empty-logo" class="empty-logo"></div>
+        <h2 id="empty-title" class="empty-title">Déposez vos fichiers audio ou un dossier ici</h2>
+        <p id="empty-sub" class="empty-sub"></p>
+        <div class="empty-actions">
+          <button id="btn-empty-files" class="btn btn-primary">Ouvrir fichiers</button>
+          <button id="btn-empty-folder" class="btn">Ouvrir dossier</button>
+        </div>
+      </div>
+
+      <!-- Converter Configuration View -->
+      <div id="config-view" class="converter-view hidden">
+        <!-- Encoding Card (Fluent Dark) -->
+        <section class="panel-card encoding-card">
+          <div class="encoding-top-row">
+            <span id="lbl-encoding" class="row-label">Encodage</span>
+            <div id="format-dropdown" class="format-dropdown">
+              <button id="format-trigger" type="button" class="format-trigger">
+                <span id="format-trigger-badge" class="fmt-pill">FLAC</span>
+                <span id="format-trigger-name" class="format-trigger-name">FLAC</span>
+                <span id="format-trigger-kind" class="fmt-kind">Sans perte</span>
+                <span class="dropdown-caret">▾</span>
+              </button>
+              <div id="format-menu" class="format-menu hidden"></div>
+            </div>
+            <button id="btn-file-count" type="button" class="btn btn-files">1 fichier</button>
+          </div>
+
+          <div class="encoding-body">
+            <div class="encoding-controls">
+              <div class="control-row">
+                <label id="lbl-quality" class="row-label" for="select-quality">Compression sans perte</label>
+                <select id="select-quality" class="fluent-select flex-1"></select>
+              </div>
+              <div class="control-row extra-opts-row">
+                <div id="bitdepth-group" class="mini-field">
+                  <label id="lbl-bitdepth" class="mini-label" for="select-bitdepth">Profondeur</label>
+                  <select id="select-bitdepth" class="fluent-select">
+                    <option value="source">Source</option>
+                    <option value="16">16-bit</option>
+                    <option value="24">24-bit</option>
+                  </select>
+                </div>
+                <div id="samplerate-group" class="mini-field">
+                  <label id="lbl-samplerate" class="mini-label" for="select-samplerate">Fréquence</label>
+                  <select id="select-samplerate" class="fluent-select">
+                    <option value="">Source</option>
+                    <option value="44100">44.1 kHz</option>
+                    <option value="48000">48 kHz</option>
+                    <option value="88200">88.2 kHz</option>
+                    <option value="96000">96 kHz</option>
+                    <option value="192000">192 kHz</option>
+                  </select>
+                </div>
+              </div>
+              <p id="format-desc" class="format-desc"></p>
+            </div>
+            <div id="codec-emblem" class="codec-emblem">
+              <span id="codec-emblem-tag" class="emblem-tag">FLAC</span>
+              <span id="codec-emblem-ext" class="emblem-ext">.flac</span>
+              <span id="codec-emblem-bars" class="emblem-bars">
+                <i></i><i></i><i></i><i></i><i></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="preset-bar">
+            <span id="lbl-presets" class="mini-label">Profils :</span>
+            <div class="preset-chips">
+              <button type="button" class="chip-btn" data-preset="flac_5">FLAC L5</button>
+              <button type="button" class="chip-btn" data-preset="flac_unc" id="btn-preset-flac-unc">FLAC Non compressé</button>
+              <button type="button" class="chip-btn" data-preset="wav_24">WAV 24-bit</button>
+              <button type="button" class="chip-btn" data-preset="mp3_320">MP3 320</button>
+              <button type="button" class="chip-btn" data-preset="m4a_256">M4A 256</button>
+              <button type="button" class="chip-btn" data-preset="opus_192">Opus 192</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Output To Card -->
+        <section class="panel-card output-card">
+          <div class="card-heading" id="lbl-output-to">Sortie vers</div>
+
+          <div class="output-mode-row">
+            <select id="select-output-mode" class="fluent-select flex-1">
+              <option value="same_folder">Même dossier que la source</option>
+              <option value="subfolder">Sous-dossier dans la source</option>
+              <option value="custom_folder">Dossier personnalisé…</option>
+            </select>
+            <input id="input-subfolder" class="fluent-input subfolder-input hidden" value="FLAC" placeholder="FLAC" />
+            <button id="btn-browse-out" type="button" class="btn hidden">Parcourir</button>
+          </div>
+
+          <div id="custom-path-row" class="custom-path-row hidden">
+            <input id="input-custom-folder" class="fluent-input flex-1 mono" readonly placeholder="C:\..." />
+          </div>
+
+          <label id="preserve-struct-wrap" class="pref-toggle compact-toggle hidden">
+            <input id="chk-preserve-structure" type="checkbox" checked />
+            <span id="lbl-preserve-structure">Conserver l'arborescence des sous-dossiers</span>
+          </label>
+
+          <div class="path-preview">
+            <span class="preview-icon">📁</span>
+            <span id="preview-dir" class="preview-dir"></span>
+            <span id="preview-file" class="preview-file"></span>
+          </div>
+
+          <div class="output-extra-row">
+            <div class="conflict-wrap">
+              <label id="lbl-conflict" class="mini-label" for="select-conflict">Si le fichier existe</label>
+              <select id="select-conflict" class="fluent-select">
+                <option value="ask">Demander</option>
+                <option value="overwrite">Écraser</option>
+                <option value="skip">Ignorer</option>
+                <option value="auto_rename">Renommer auto</option>
+              </select>
+            </div>
+            <label class="pref-toggle compact-toggle">
+              <input id="chk-skip-same-format" type="checkbox" />
+              <span id="lbl-skip-same-format">Ignorer les fichiers déjà au format cible</span>
+            </label>
+          </div>
+          <label id="delete-source-wrap" class="pref-toggle danger-toggle compact-toggle">
+            <input id="chk-delete-source" type="checkbox" />
+            <span id="lbl-delete-source">Supprimer la source après conversion</span>
+          </label>
+        </section>
+      </div>
+
+      <!-- Progress / Results View -->
+      <div id="progress-view" class="converter-view hidden">
+        <section class="panel-card progress-card">
+          <div class="progress-header">
+            <div class="progress-title-wrap">
+              <span id="progress-title" class="progress-title">Conversion en cours…</span>
+              <span id="progress-meta" class="progress-meta"></span>
+            </div>
+            <span id="progress-pct" class="progress-pct">0%</span>
+          </div>
+          <div class="global-track">
+            <div id="global-fill" class="global-fill"></div>
+          </div>
+          <div id="progress-stats" class="progress-stats"></div>
+        </section>
+
+        <section class="panel-card jobs-card">
+          <div id="jobs-list" class="jobs-list"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div id="footer-summary" class="footer-summary"></div>
+      <div class="footer-right">
+        <button id="btn-back-config" class="btn hidden">Réglages</button>
+        <button id="btn-open-output" class="btn hidden">Ouvrir le dossier</button>
+        <button id="btn-cancel" class="btn btn-min">Annuler</button>
+        <button id="btn-convert" class="btn btn-primary btn-min">Convertir &gt;&gt;</button>
+      </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- File Queue Modal -->
+    <div id="modal-queue" class="modal-backdrop hidden">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <span id="lbl-queue-title">Fichiers audio sélectionnés</span>
+          <button class="del-btn" data-close="modal-queue">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="queue-table-wrap">
+            <table class="queue-table">
+              <thead>
+                <tr>
+                  <th id="lbl-col-file">Fichier</th>
+                  <th id="lbl-col-info">Format</th>
+                  <th id="lbl-col-size">Taille</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="queue-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer modal-footer-between">
+          <div class="queue-footer-left">
+            <button id="btn-queue-add" class="btn btn-sm">Ajouter</button>
+            <button id="btn-queue-clear" class="btn btn-sm">Tout vider</button>
+          </div>
+          <button class="btn btn-primary btn-sm" data-close="modal-queue" id="lbl-queue-close">Fermer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Conflict Confirmation Modal -->
+    <div id="modal-conflict" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span id="lbl-conflict-title">Le fichier existe déjà</span>
+          <button type="button" class="del-btn" id="btn-conflict-x">×</button>
+        </div>
+        <div class="modal-body">
+          <p id="lbl-conflict-desc" class="conflict-desc"></p>
+          <div id="conflict-list" class="conflict-list"></div>
+          <div id="conflict-rename-box" class="conflict-rename-box hidden">
+            <label id="lbl-conflict-newname" class="mini-label" for="input-conflict-stem">Nouveau nom (si renommage)</label>
+            <div class="conflict-rename-row">
+              <input id="input-conflict-stem" class="fluent-input flex-1 mono" type="text" />
+              <span id="conflict-ext-badge" class="conflict-ext-badge">.flac</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer modal-footer-between">
+          <button type="button" class="btn" id="btn-conflict-cancel">Annuler</button>
+          <div class="conflict-actions-right">
+            <button type="button" class="btn btn-primary" id="btn-conflict-rename">Renommer</button>
+            <button type="button" class="btn btn-warn" id="btn-conflict-overwrite">Écraser</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings & Explorer Integration Modal -->
+    <div id="modal-settings" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span id="lbl-settings-title">Paramètres &amp; Intégration Explorateur</span>
+          <button class="del-btn" data-close="modal-settings">×</button>
+        </div>
+        <div class="modal-body">
+          <div id="integration-status-box" class="status-box"></div>
+          <div class="settings-divider"></div>
+          <div class="settings-subhead" id="lbl-prefs-heading">Préférences</div>
+          <div class="pref-row">
+            <label id="lbl-threads-pref" for="select-threads">Cœurs CPU en parallèle</label>
+            <select id="select-threads" class="fluent-select threads-select"></select>
+          </div>
+          <label class="pref-toggle">
+            <input id="chk-preserve-tags" type="checkbox" checked />
+            <span id="lbl-preserve-tags">Conserver les tags &amp; pochettes</span>
+          </label>
+          <label class="pref-toggle">
+            <input id="chk-notify-done" type="checkbox" checked />
+            <span id="lbl-notify-done">Notification Windows en fin de conversion</span>
+          </label>
+          <label class="pref-toggle">
+            <input id="chk-auto-close" type="checkbox" />
+            <span id="lbl-auto-close">Fermer automatiquement si aucune erreur</span>
+          </label>
+          <p id="lbl-shift-hint" class="settings-hint"></p>
+          <div class="pref-io-row">
+            <button type="button" class="btn btn-sm flex-1" id="btn-export-settings">Exporter réglages</button>
+            <button type="button" class="btn btn-sm flex-1" id="btn-import-settings">Importer réglages</button>
+          </div>
+          <div class="settings-divider"></div>
+          <div class="settings-subhead" id="lbl-engine-heading">Moteur d'encodage</div>
+          <div id="engine-info-box" class="engine-info-box"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn" id="btn-uninstall-ext">Désinstaller</button>
+          <button class="btn btn-primary" id="btn-install-ext">Installer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

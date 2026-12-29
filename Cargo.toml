@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/zconv-core",
+    "crates/zconv-shell-ext",
+    "crates/zconv-stub",
+    "crates/zconv-icon-gen",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"

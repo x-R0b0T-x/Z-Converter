@@ -1,0 +1,17 @@
+[package]
+name = "z-converter"
+version.workspace = true
+edition.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+window-vibrancy = "0.5"
+zconv-core = { path = "../crates/zconv-core" }
+zstd = "0.13"

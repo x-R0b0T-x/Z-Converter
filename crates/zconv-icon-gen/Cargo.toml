@@ -1,0 +1,10 @@
+[package]
+name = "zconv-icon-gen"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+resvg = "0.45"
+tiny-skia = "0.11"
+ico = "0.4"
+zstd = "0.13"

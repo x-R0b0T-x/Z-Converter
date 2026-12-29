@@ -1,0 +1,8 @@
+[package]
+name = "zconv-stub"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "zconv-stub"
+path = "src/main.rs"

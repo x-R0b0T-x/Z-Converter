@@ -1,0 +1,10 @@
+target/
+dist/
+node_modules/
+release/
+src-tauri/embedded/ffmpeg.exe.zst
+*.pdb
+*.exp
+*.lib
+.DS_Store
+Thumbs.db

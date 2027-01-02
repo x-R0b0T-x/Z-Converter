@@ -8,6 +8,7 @@ use serde::Serialize;
 use shell_install::{ExplorerIntegrationStatus, ScriptActionResult};
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State};
 use zconv_core::codecs::ConversionOptions;
@@ -31,6 +32,7 @@ struct InitialSession {
 
 struct AppState {
     initial_paths: Mutex<Vec<PathBuf>>,
+    frontend_ready: AtomicBool,
     quick_start: bool,
     active_cancel: Mutex<Option<Arc<CancellationController>>>,
 }
@@ -49,9 +51,8 @@ fn is_shift_held() -> bool {
     false
 }
 
-fn collect_cli_paths() -> Vec<PathBuf> {
+fn collect_cli_paths_from_args(args: &[String]) -> Vec<PathBuf> {
     let mut raw_paths: Vec<PathBuf> = Vec::new();
-    let args: Vec<String> = std::env::args().skip(1).collect();
     let mut i = 0;
     while i < args.len() {
         if args[i] == "--paths-file" {
@@ -77,12 +78,18 @@ fn collect_cli_paths() -> Vec<PathBuf> {
     raw_paths
 }
 
+fn collect_cli_paths() -> Vec<PathBuf> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    collect_cli_paths_from_args(&args)
+}
+
 #[tauri::command]
 async fn get_initial_session(state: State<'_, AppState>) -> Result<InitialSession, String> {
+    state.frontend_ready.store(true, Ordering::SeqCst);
     let paths = state
         .initial_paths
         .lock()
-        .map(|g| g.clone())
+        .map(|mut g| std::mem::take(&mut *g))
         .unwrap_or_default();
     let quick_start = state.quick_start && !paths.is_empty();
     if paths.is_empty() {
@@ -333,9 +340,50 @@ fn main() {
     let quick_start = !initial.is_empty() && (args.iter().any(|a| a == "--quick") || is_shift_held());
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            let incoming = if argv.len() > 1 {
+                collect_cli_paths_from_args(&argv[1..])
+            } else {
+                Vec::new()
+            };
+
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.unminimize();
+                let _ = win.show();
+                let _ = win.set_focus();
+            }
+
+            if incoming.is_empty() {
+                return;
+            }
+
+            let state = app.state::<AppState>();
+            if !state.frontend_ready.load(Ordering::SeqCst) {
+                if let Ok(mut guard) = state.initial_paths.lock() {
+                    for p in incoming {
+                        if !guard.contains(&p) {
+                            guard.push(p);
+                        }
+                    }
+                }
+                return;
+            }
+
+            let app_handle = app.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                let probed: Vec<AudioFileInfo> = expand_input_paths(&incoming)
+                    .iter()
+                    .map(probe_entry)
+                    .collect();
+                if !probed.is_empty() {
+                    let _ = app_handle.emit("zconv-add-files", &probed);
+                }
+            });
+        }))
         .plugin(tauri_plugin_dialog::init())
         .manage(AppState {
             initial_paths: Mutex::new(initial),
+            frontend_ready: AtomicBool::new(false),
             quick_start,
             active_cancel: Mutex::new(None),
         })

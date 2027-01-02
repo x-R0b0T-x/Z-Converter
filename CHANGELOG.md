@@ -2,6 +2,17 @@
 
 All notable changes to **Z-Converter** are documented in this file.
 
+## [v1.0.1] - 2027-01-02
+
+### Changes since version 1.0.0
+
+#### Improvements
+- **Inline Selected Files List**: Added a scrollable list directly in the main configuration view showing all selected audio files one below the other (with codec, sample rate, size, and quick removal), complementing the batch progress view and global progress bar.
+- **Smaller Executable Size**: Enabled Rust release size optimizations (`opt-level = "z"`, LTO, single codegen unit, symbol stripping, `panic = "abort"`), reducing `Z-Converter.exe` from 42.3 MB to 34.78 MB while keeping FFmpeg 9.1 embedded.
+
+#### Fixes
+- **Single Window on Multi-File Right-Click**: Added `tauri-plugin-single-instance` so selecting multiple files in Windows Explorer and clicking **Z-Converter** merges all files into a single window instead of opening multiple windows.
+
 ## [v1.0.0] - 2026-12-29
 
 ### Added

@@ -12,7 +12,7 @@
     <header class="titlebar" data-tauri-drag-region>
       <div class="titlebar-left" data-tauri-drag-region>
         <div id="brand-icon" class="brand-icon" data-tauri-drag-region></div>
-        <span id="win-title" class="win-title" data-tauri-drag-region>v.1.0</span>
+        <span id="win-title" class="win-title" data-tauri-drag-region>v.1.0.1</span>
       </div>
       <div class="titlebar-controls">
         <button id="btn-open-files" class="tb-btn" title="Ajouter des fichiers">
@@ -163,6 +163,15 @@
             <input id="chk-delete-source" type="checkbox" />
             <span id="lbl-delete-source">Supprimer la source après conversion</span>
           </label>
+        </section>
+
+        <!-- Inline Selected Files List -->
+        <section class="panel-card files-inline-card">
+          <div class="files-inline-header">
+            <span id="lbl-inline-files" class="card-heading">Fichiers audio sélectionnés</span>
+            <span id="inline-files-count" class="inline-files-count"></span>
+          </div>
+          <div id="inline-files-list" class="inline-files-list"></div>
         </section>
       </div>
 

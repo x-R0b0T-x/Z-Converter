@@ -461,15 +461,66 @@ function renderOutputSection(): void {
   }
 }
 
+function renderInlineFilesList(): void {
+  const t = TRANSLATIONS[lang];
+  el('lbl-inline-files').textContent = t.queueTitle;
+  el('inline-files-count').textContent = t.fileCount(files.length);
+
+  const listEl = el('inline-files-list');
+  listEl.innerHTML = '';
+
+  files.forEach((f, idx) => {
+    const row = document.createElement('div');
+    row.className = 'inline-file-row';
+
+    const main = document.createElement('div');
+    main.className = 'inline-file-main';
+
+    const name = document.createElement('div');
+    name.className = 'inline-file-name';
+    name.textContent = f.file_name;
+    name.title = f.path;
+
+    const metaParts = [f.codec_label];
+    if (f.sample_rate_hz > 0) {
+      metaParts.push(`${(f.sample_rate_hz / 1000).toFixed(f.sample_rate_hz % 1000 === 0 ? 0 : 1)} kHz`);
+    }
+    metaParts.push(formatBytes(f.size_bytes));
+    const meta = document.createElement('div');
+    meta.className = 'inline-file-meta';
+    meta.textContent = metaParts.join(' · ');
+
+    main.append(name, meta);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'del-btn';
+    delBtn.textContent = '×';
+    delBtn.addEventListener('click', () => {
+      files.splice(idx, 1);
+      renderEncodingSection();
+      renderOutputSection();
+      updateViews();
+    });
+
+    row.append(main, delBtn);
+    listEl.appendChild(row);
+  });
+}
+
 function updateViews(): void {
   const t = TRANSLATIONS[lang];
   const hasFiles = files.length > 0;
 
-  el('win-title').textContent = 'v.1.0';
+  el('win-title').textContent = 'v.1.0.1';
 
   el('empty-state').classList.toggle('hidden', hasFiles);
   el('config-view').classList.toggle('hidden', !hasFiles || inProgressView);
   el('progress-view').classList.toggle('hidden', !hasFiles || !inProgressView);
+
+  if (hasFiles && !inProgressView) {
+    renderInlineFilesList();
+  }
 
   const totalBytes = files.reduce((acc, f) => acc + f.size_bytes, 0);
   const threadsText =
@@ -1324,6 +1375,12 @@ async function init(): Promise<void> {
 
   await listen<string>('zconv-error', (evt) => {
     showToast(evt.payload, true);
+  });
+
+  await listen<AudioFileInfo[]>('zconv-add-files', (evt) => {
+    if (!isConverting && evt.payload.length > 0) {
+      mergeFiles(evt.payload);
+    }
   });
 
   // Native drag & drop
